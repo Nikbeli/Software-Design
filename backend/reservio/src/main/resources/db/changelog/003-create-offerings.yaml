@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-offerings-table
+      author: you
+      changes:
+        - createTable:
+            tableName: offerings
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: title
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: TEXT
+              - column:
+                  name: type_offering
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: create-seq-offering
+      author: you
+      changes:
+        - createSequence:
+            sequenceName: seq_offering
+            startValue: 1
+            incrementBy: 1

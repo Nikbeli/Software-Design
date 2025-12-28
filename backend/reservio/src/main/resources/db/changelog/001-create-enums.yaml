@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-dummy-enums
+      author: you
+      comment: Using VARCHAR for enums as per JPA @Enumerated(EnumType.STRING)
