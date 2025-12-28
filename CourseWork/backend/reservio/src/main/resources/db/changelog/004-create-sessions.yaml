@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-sessions-table
+      author: you
+      changes:
+        - createTable:
+            tableName: sessions
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: location
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_time
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_time
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: base_price
+                  type: FLOAT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: offering_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    references: offerings(id)
+                    foreignKeyName: fk_session_offering
+                    onDelete: CASCADE  # ← удаление offering → удаление sessions
+
+  - changeSet:
+      id: create-seq-session
+      author: you
+      changes:
+        - createSequence:
+            sequenceName: seq_session
+            startValue: 1
+            incrementBy: 1

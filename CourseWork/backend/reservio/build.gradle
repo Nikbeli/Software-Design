@@ -1,0 +1,102 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.6'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.reservio'
+version = '0.0.1-SNAPSHOT'
+description = 'Project for booking system'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+
+	// Security
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+
+	// Liquibase
+	implementation 'org.liquibase:liquibase-core'
+
+	// Jackson
+	implementation 'com.fasterxml.jackson.core:jackson-databind'
+	
+	// Lombok
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+	runtimeOnly 'org.postgresql:postgresql'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.security:spring-security-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
+	// OpenApi
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.7.0'
+
+	// Report
+	implementation 'com.openhtmltopdf:openhtmltopdf-pdfbox:1.0.10'
+	implementation("com.openhtmltopdf:openhtmltopdf-slf4j:1.0.10")
+	implementation 'org.springframework.boot:spring-boot-starter-freemarker'
+
+	testImplementation 'org.mockito:mockito-core:5.20.0'
+	testImplementation 'org.testcontainers:postgresql:1.20.4'
+	testImplementation 'org.testcontainers:junit-jupiter:1.20.4'
+
+	// Testcontainers зависимости
+    testImplementation 'org.testcontainers:testcontainers'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:postgresql'
+    
+    // Драйверы баз данных для тестов
+    testImplementation 'org.postgresql:postgresql'
+    testImplementation 'com.h2database:h2'
+    
+    // Spring и утилиты тестирования
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.awaitility:awaitility'
+    
+    // Для мониторинга в тестах
+    testImplementation 'io.micrometer:micrometer-core'
+
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+test {
+	// Найдём JAR-файлы mockito-inline и byte-buddy-agent
+    def mockitoInline = configurations.testRuntimeClasspath.files
+        .find { it.name.startsWith('mockito-inline') }
+    def byteBuddyAgent = configurations.testRuntimeClasspath.files
+        .find { it.name.startsWith('byte-buddy-agent') }
+
+    if (mockitoInline && byteBuddyAgent) {
+        jvmArgs += [
+            "-javaagent:${byteBuddyAgent.absolutePath}"
+        ]
+    }
+}

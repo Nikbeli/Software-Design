@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: reservio-postgres
+    environment:
+      POSTGRES_DB: reservio_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - reservio_pgdata:/var/lib/postgresql/data
+    networks:
+      - reservio-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reservio_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  reservio:
+    build: ./backend/reservio
+    container_name: reservio-server
+    expose:
+      - "8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/reservio_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - reservio-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: reservio-nginx
+    ports:
+      - "80:80"
+    depends_on:
+      reservio:
+        condition: service_healthy
+    networks:
+      - reservio-network
+    restart: unless-stopped
+
+volumes:
+  reservio_pgdata:
+
+networks:
+  reservio-network:
+    driver: bridge
